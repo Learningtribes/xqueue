@@ -1,7 +1,6 @@
 """
 Tests of the update_users management command.
 """
-from __future__ import absolute_import
 
 from datetime import timedelta
 from lt_queue.management.commands.tests import bulk_create_submissions
@@ -13,7 +12,6 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 from django.utils import timezone
 from unittest.mock import patch
-
 
 class RetireOldSubmissionsTest(TestCase):
 

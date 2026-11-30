@@ -1,12 +1,10 @@
 """
 Tests of the database models in the ``lt_queue`` application.
 """
-from __future__ import absolute_import
 
 from lt_queue.models import Submission
 
 from django.test import TestCase
-
 
 class TestSubmission(TestCase):
     """
