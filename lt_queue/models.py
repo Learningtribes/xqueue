@@ -84,11 +84,23 @@ class Submission(models.Model):
     '''
 
     class Meta(object):
-        # Once we get to Django 1.11 use indexes, it would have allowed a better index name
-        # https://docs.djangoproject.com/en/1.11/ref/models/options/#django.db.models.Options.indexes
-        index_together = [('queue_name', 'retired', 'push_time', 'arrival_time'),
-                          ('queue_name', 'retired', 'pull_time', 'arrival_time'),
-                          ('lms_callback_url', 'retired')]
+        # Django 5.1 removed index_together, so the same three column sets are declared as
+        # explicit indexes. Names must be given: Django's automatic name for these column
+        # sets is 57-58 characters, and Index.max_name_length is 30 (models.E034).
+        indexes = [
+            models.Index(
+                fields=['queue_name', 'retired', 'push_time', 'arrival_time'],
+                name='ltq_sub_queue_push_idx',
+            ),
+            models.Index(
+                fields=['queue_name', 'retired', 'pull_time', 'arrival_time'],
+                name='ltq_sub_queue_pull_idx',
+            ),
+            models.Index(
+                fields=['lms_callback_url', 'retired'],
+                name='ltq_sub_callback_idx',
+            ),
+        ]
 
     # Submission
     requester_id     = models.CharField(max_length=CHARFIELD_LEN_SMALL)  # ID of LMS

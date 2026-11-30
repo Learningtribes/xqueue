@@ -42,6 +42,13 @@ DATABASES = {
     }
 }
 
+# Existing tables use int AutoField primary keys. Django 3.2 introduced this setting and
+# defaults it to AutoField, but a project that never states it can silently acquire
+# BigAutoField through a copied settings file or a future default change - and that would
+# emit "Alter field id", which is ALTER TABLE ... MODIFY id bigint on 2.4M rows rather
+# than a metadata change. Stating it keeps the primary key types fixed.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
 # Bucket where files will be uploaded
 UPLOAD_BUCKET = "s3_bucket"
 UPLOAD_PATH_PREFIX = "xqueue"
