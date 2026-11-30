@@ -4,7 +4,7 @@ Check on currently queued submissions
 
 from __future__ import unicode_literals
 
-from itertools import izip_longest
+from itertools import zip_longest
 from lt_queue.models import Submission
 
 import backoff
@@ -176,4 +176,4 @@ def grouper(iterable, n, fillvalue=None):
     "Collect data into fixed-length chunks or blocks"
     # grouper('ABCDEFG', 3, 'x') --> ABC DEF Gxx"
     args = [iter(iterable)] * n
-    return izip_longest(*args, fillvalue=fillvalue)
+    return zip_longest(*args, fillvalue=fillvalue)

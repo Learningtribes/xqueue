@@ -3,8 +3,8 @@ from __future__ import print_function
 import os
 from uuid import uuid4
 
-from logsettings import get_logger_config
-from settings import *
+from xqueue.logsettings import get_logger_config
+from xqueue.settings import *  # noqa: F401,F403 - test settings extend the base module
 
 log_dir = REPO_PATH / "log"
 
@@ -22,10 +22,17 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
         # pytest/django TestCase instances auto-prefix test_ onto the NAME
-        'NAME': 'xqueue',
+        'NAME': os.environ.get('DB_NAME', 'xqueue'),
         'HOST': os.environ.get('DB_HOST', 'edx.devstack.mysql'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
+        'USER': os.environ.get('DB_USER', ''),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         # Wrap all view methods in an atomic transaction automatically.
-        'ATOMIC_REQUESTS': True
+        'ATOMIC_REQUESTS': True,
+        # MySQL 8 defaults to utf8mb4 and a binary collation; state it so a table created
+        # here matches one created by the role rather than depending on server defaults.
+        'OPTIONS': {'charset': 'utf8mb4'},
+        'TEST': {'CHARSET': 'utf8mb4'},
     }
 }
 

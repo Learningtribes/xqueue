@@ -1,0 +1,60 @@
+asgiref==3.13.0
+    # via django
+backoff==1.10.0
+    # via -r local.in
+boto3==1.42.97
+    # via -r local.in
+botocore==1.42.97
+    # via
+    #   -r local.in
+    #   boto3
+    #   s3transfer
+certifi==2026.11.20
+    # via requests
+charset-normalizer==3.5.3
+    # via requests
+django==5.2.13
+    # via
+    #   -r local.in
+    #   django-storages
+    #   edx-django-release-util
+django-storages==1.14.6
+    # via -r local.in
+edx-django-release-util==1.5.0
+    # via -r local.in
+gunicorn==25.3.0
+    # via -r local.in
+idna==3.20
+    # via requests
+jmespath==1.1.0
+    # via
+    #   boto3
+    #   botocore
+mysqlclient==2.2.8
+    # via -r local.in
+newrelic==14.1.0
+    # via -r local.in
+packaging==26.4
+    # via gunicorn
+python-dateutil==2.9.0.post0
+    # via botocore
+pytz==2026.1.post1
+    # via -r local.in
+pyyaml==6.0.3
+    # via
+    #   -r local.in
+    #   edx-django-release-util
+requests==2.33.1
+    # via -r local.in
+s3transfer==0.16.1
+    # via boto3
+six==1.17.0
+    # via
+    #   edx-django-release-util
+    #   python-dateutil
+sqlparse==0.6.1
+    # via django
+urllib3==2.8.0
+    # via
+    #   botocore
+    #   requests

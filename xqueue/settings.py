@@ -1,12 +1,12 @@
 import os
 
-from path import Path as path
+from pathlib import Path
 
 from xqueue.logsettings import get_logger_config
 
-ROOT_PATH = path(__file__).dirname()
-REPO_PATH = ROOT_PATH.dirname()
-ENV_ROOT = REPO_PATH.dirname()
+ROOT_PATH = Path(__file__).resolve().parent
+REPO_PATH = ROOT_PATH.parent
+ENV_ROOT = REPO_PATH.parent
 CONFIG_PREFIX = ''
 
 # Django settings for xqueue project.
@@ -80,7 +80,6 @@ USE_I18N = True
 
 # If you set this to False, Django will not format dates, numbers and
 # calendars according to the current locale.
-USE_L10N = True
 
 # If you set this to False, Django will not use timezone-aware datetimes.
 USE_TZ = True
@@ -97,7 +96,7 @@ MEDIA_URL = ''
 # Make this unique, and don't share it with anybody.
 SECRET_KEY = 'uofqkujp@z#_vtwct+v716z+^3hijelj1^fkydwo2^pbkxghfq'
 
-MIDDLEWARE_CLASSES = (
+MIDDLEWARE = (
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

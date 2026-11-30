@@ -2,6 +2,8 @@ import logging
 from lt_queue.consumer import post_failure_to_lms
 from lt_queue.models import Submission
 
+import datetime
+
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import dateparse, timezone
 
@@ -33,7 +35,7 @@ class Command(BaseCommand):
             if retire_before:
                 log.info("finding submissions submitted before {}".format(retire_before))
                 if not timezone.is_aware(retire_before):
-                    retire_before = timezone.make_aware(retire_before, timezone.utc)
+                    retire_before = timezone.make_aware(retire_before, datetime.timezone.utc)
                 submissions = submissions.filter(arrival_time__lte=retire_before)
             else:
                 raise CommandError("unable to parse datetime {}".format(options['retire_before']))

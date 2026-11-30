@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import TransactionTestCase, override_settings
 from django.test.client import Client
-from mock import patch
+from unittest.mock import patch
 
 
 def parse_xreply(xreply):

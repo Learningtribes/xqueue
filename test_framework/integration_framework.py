@@ -52,10 +52,10 @@ import time
 import json
 from abc import ABCMeta, abstractmethod
 from lt_queue.consumer import Worker
-import urlparse
+import urllib.parse
 import threading
-from BaseHTTPServer import HTTPServer, BaseHTTPRequestHandler
-from SocketServer import ThreadingMixIn, ForkingMixIn
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from socketserver import ThreadingMixIn, ForkingMixIn
 
 import logging
 logger = logging.getLogger(__name__)
@@ -428,7 +428,7 @@ class LoggingRequestHandler(BaseHTTPRequestHandler):
         #
         # Note that each key in POST dict is a list, even
         # if the list has only 1 value.
-        post_dict = urlparse.parse_qs(self.rfile.read(length))
+        post_dict = urllib.parse.parse_qs(self.rfile.read(length))
 
         # Try to parse the grade response
         try:
