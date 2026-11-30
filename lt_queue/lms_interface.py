@@ -59,7 +59,9 @@ def submit(request):
                 keys_json = json.dumps(keys)
 
                 if len(urls_json) > CHARFIELD_LEN_LARGE:
-                    key = make_hashkey(xqueue_header + json.dumps(request.FILES.keys()))
+                    # `sorted`, not the dict view: Python 3's `keys()` is not JSON
+                    # serialisable, and the key has to be reproducible.
+                    key = make_hashkey(xqueue_header + json.dumps(sorted(request.FILES.keys())))
                     url = _upload_file_dict(urls, keys, queue_name, key)
                     keys = {"KEY_FOR_EXTERNAL_DICTS": key}
                     urls = {"URL_FOR_EXTERNAL_DICTS": url}

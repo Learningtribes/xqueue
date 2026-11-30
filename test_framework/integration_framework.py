@@ -133,7 +133,7 @@ class GradingRequestHandler(BaseHTTPRequestHandler):
         delegates to the server to construct the response."""
 
         # Get the length of the request
-        length = int(self.headers.getheader('content-length'))
+        length = int(self.headers.get('content-length') or 0)
 
         # Parse the POST data, which XQueue sends to
         # us as directly-encoded JSON
@@ -165,9 +165,10 @@ class GradingRequestHandler(BaseHTTPRequestHandler):
             self.send_header('Content-type', 'text/plain')
             self.end_headers()
 
-            # Send the response
+            # Send the response. `wfile` is binary, so the payload is encoded here rather
+            # than relying on the Python 2 implicit str -> bytes conversion.
             response_str = json.dumps(response)
-            self.wfile.write(response_str)
+            self.wfile.write(response_str.encode('utf-8'))
 
 
 class PassiveGraderStub(ForkingMixIn, HTTPServer, GraderStubBase):
@@ -421,14 +422,16 @@ class LoggingRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
         # Get the length of the request
-        length = int(self.headers.getheader('content-length'))
+        length = int(self.headers.get('content-length') or 0)
 
         # Retrieve the POST dict, which has the form:
         # { POST_PARAM: [ POST_VAL_1, POST_VAL_2, ...], ... }
         #
         # Note that each key in POST dict is a list, even
         # if the list has only 1 value.
-        post_dict = urllib.parse.parse_qs(self.rfile.read(length))
+        # Decoded before parsing: `parse_qs` on bytes yields bytes keys, and the lookups
+        # below are by text key.
+        post_dict = urllib.parse.parse_qs(self.rfile.read(length).decode('utf-8'))
 
         # Try to parse the grade response
         try:
