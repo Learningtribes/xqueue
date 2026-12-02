@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from xqueue.logsettings import get_logger_config
+from xqueue.storage_settings import with_storage_backend
 
 ROOT_PATH = Path(__file__).resolve().parent
 REPO_PATH = ROOT_PATH.parent
@@ -92,6 +93,12 @@ MEDIA_ROOT = ''
 # trailing slash.
 # Examples: "http://media.lawrence.com/media/", "http://example.com/media/"
 MEDIA_URL = ''
+
+# Django 5.2 reads STORAGES only; DEFAULT_FILE_STORAGE is inert there. Keep the
+# legacy name so production YAML / inventory can still set it, then project it
+# into STORAGES (production.py rebuilds after loading XQUEUE_CFG).
+DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+STORAGES = with_storage_backend({}, 'default', DEFAULT_FILE_STORAGE)
 
 # Make this unique, and don't share it with anybody.
 SECRET_KEY = 'uofqkujp@z#_vtwct+v716z+^3hijelj1^fkydwo2^pbkxghfq'
