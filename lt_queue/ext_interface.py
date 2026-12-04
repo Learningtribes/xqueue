@@ -79,6 +79,18 @@ def get_submission(request):
             # it doesn't play well for ContentFile users in tests or local use.
             # ContentFile handles uploads well, but hands along file paths in /tmp rather than
             # URLs, see lms_interface.
+            #
+            # NOTE (known limitation, deliberately not fixed): this branch only works when
+            # default_storage.url() returns an absolute presigned URL, i.e. on the S3 backend
+            # that production uses. Under FileSystemStorage it returns a relative path such as
+            # /<queue>/<hash>, and requests.get() below raises MissingSchema. Measured on
+            # devstack 2026-12-03.
+            #
+            # It is left alone because nothing in this fleet reaches it: the branch requires
+            # (a) an upload attached to the submission and (b) a file map longer than
+            # CHARFIELD_LEN_LARGE, and the only live workload is the certificates pull queue,
+            # whose payload is plain JSON with no files. CAPA file submissions would be the
+            # first thing to exercise it.
             if "URL_FOR_EXTERNAL_DICTS" in submission.urls:
                 url = urls["URL_FOR_EXTERNAL_DICTS"]
                 timeout = 2

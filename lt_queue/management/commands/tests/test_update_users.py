@@ -1,12 +1,10 @@
 """
 Tests of the update_users management command.
 """
-from __future__ import absolute_import
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
-
 
 class TestUpdateUsers(TestCase):
     """

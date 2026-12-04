@@ -7,7 +7,7 @@ import yaml
 from django.core.exceptions import ImproperlyConfigured
 
 from logsettings import get_logger_config
-from settings import *
+from settings import *  # brings with_storage_backend from settings.py
 
 
 def get_env_setting(setting):
@@ -59,6 +59,11 @@ DATABASES['default'].update({
 AWS_STORAGE_BUCKET_NAME = UPLOAD_BUCKET
 AWS_LOCATION = UPLOAD_PATH_PREFIX
 AWS_QUERYSTRING_EXPIRE = UPLOAD_URL_EXPIRE
+
+# Rebuild after YAML may have set DEFAULT_FILE_STORAGE (often the bare alias
+# "S3"). Without this, Django 5.2 keeps FileSystemStorage and file-carrying
+# submissions write to local disk with no warning.
+STORAGES = with_storage_backend(STORAGES, 'default', DEFAULT_FILE_STORAGE)
 
 # To use newrelic agent from a management command, we need the app name and the license key
 # In order to register the agent with the license key it needs to be in the environment (or an otherwise

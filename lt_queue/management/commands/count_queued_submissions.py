@@ -2,9 +2,7 @@
 Check on currently queued submissions
 """
 
-from __future__ import unicode_literals
-
-from itertools import izip_longest
+from itertools import zip_longest
 from lt_queue.models import Submission
 
 import backoff
@@ -18,7 +16,6 @@ try:
     import newrelic.agent
 except ImportError:  # pragma: no cover
     newrelic = None  # pylint: disable=invalid-name
-
 
 class Command(BaseCommand):
     """
@@ -150,7 +147,6 @@ class Command(BaseCommand):
                                             OKActions=actions,
                                             AlarmActions=actions)
 
-
 class CwBotoWrapper(object):
     max_tries = 5
 
@@ -169,11 +165,10 @@ class CwBotoWrapper(object):
     def put_metric_alarm(self, *args, **kwargs):
         return self.client.put_metric_alarm(*args, **kwargs)
 
-
 # Stolen right from the itertools recipes
 # https://docs.python.org/3/library/itertools.html#itertools-recipes
 def grouper(iterable, n, fillvalue=None):
     "Collect data into fixed-length chunks or blocks"
     # grouper('ABCDEFG', 3, 'x') --> ABC DEF Gxx"
     args = [iter(iterable)] * n
-    return izip_longest(*args, fillvalue=fillvalue)
+    return zip_longest(*args, fillvalue=fillvalue)

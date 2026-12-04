@@ -2,7 +2,7 @@ from lt_queue.ext_interface import get_queuelen, get_submission, put_result
 from lt_queue.lms_interface import submit
 from lt_queue.views import log_in, log_out, status
 
-from django.conf.urls import url
+from django.urls import re_path as url
 
 # General
 # ------------------------------------------------------------

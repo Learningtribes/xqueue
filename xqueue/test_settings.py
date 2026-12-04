@@ -1,17 +1,14 @@
-from __future__ import print_function
-
 import os
+from pathlib import Path
 from uuid import uuid4
 
-from logsettings import get_logger_config
-from settings import *
+from xqueue.logsettings import get_logger_config
+from xqueue.settings import *  # noqa: F401,F403 - test settings extend the base module
 
-log_dir = REPO_PATH / "log"
-
-try:
-    os.makedirs(log_dir)
-except Exception as e:
-    print(e)
+# Overridable so a container can keep the rotating log out of the bind-mounted checkout;
+# production leaves it at the historical location inside the tree.
+log_dir = Path(os.environ.get("XQUEUE_LOG_DIR") or REPO_PATH / "log")
+os.makedirs(log_dir, exist_ok=True)
 
 LOGGING = get_logger_config(log_dir,
                             logging_env="test",
@@ -21,11 +18,19 @@ LOGGING = get_logger_config(log_dir,
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        # pytest/django TestCase instances auto-prefix test_ onto the NAME
-        'NAME': 'xqueue',
+        'NAME': os.environ.get('DB_NAME', 'xqueue'),
         'HOST': os.environ.get('DB_HOST', 'edx.devstack.mysql'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
+        'USER': os.environ.get('DB_USER', ''),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         # Wrap all view methods in an atomic transaction automatically.
-        'ATOMIC_REQUESTS': True
+        'ATOMIC_REQUESTS': True,
+        # MySQL 8 defaults to utf8mb4 and a binary collation; state it so a table created
+        # here matches one created by the role rather than depending on server defaults.
+        'OPTIONS': {'charset': 'utf8mb4'},
+        # Django's runner would otherwise create test_<NAME>, and the application account holds
+        # no global CREATE. Naming it explicitly lets the granted database be created up front.
+        'TEST': {'CHARSET': 'utf8mb4', 'NAME': os.environ.get('DB_TEST_NAME') or None},
     }
 }
 

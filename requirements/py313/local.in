@@ -1,0 +1,27 @@
+# Runtime dependencies for XQueue on Python 3.13 / Django 5.2.
+#
+# Versions are aligned with the platform's own Python 3.13 pins
+# (requirements/py313-internal/runtime-public.in) so one deployment never carries two
+# copies of the same library. See the certificates pipeline migration plan §2.3.
+#
+# Removed from requirements/base.in with the port:
+#   MySQL-python   - Python 2 only; replaced by mysqlclient
+#   path.py        - its `path` class became `Path`; settings.py uses stdlib pathlib
+#   isort          - development tool, belongs in the quality set
+#   python-memcached - XQueue defines no CACHES at all, so nothing import it
+#   wsgiref        - bundled with Python
+#   django>=1.11,<1.12 - pinned below
+#   django-storages / boto3 / requests / pytz / PyYAML remain, at the platform's pins
+
+Django==5.2.13
+mysqlclient==2.2.8
+django-storages==1.14.6
+edx-django-release-util==1.5.0
+boto3==1.42.97
+botocore==1.42.97
+requests==2.33.1
+backoff==1.10.0
+gunicorn==25.3.0
+newrelic==14.1.0
+pytz==2026.1.post1
+PyYAML==6.0.3

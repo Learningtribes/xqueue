@@ -59,7 +59,15 @@ def submit(request):
                 keys_json = json.dumps(keys)
 
                 if len(urls_json) > CHARFIELD_LEN_LARGE:
-                    key = make_hashkey(xqueue_header + json.dumps(request.FILES.keys()))
+                    # Overflow path: the file map is too long for the column, so it is stored
+                    # as an object and only its URL is kept. Writing works on any backend, but
+                    # reading it back (ext_interface.get_submission) needs default_storage.url()
+                    # to be an absolute presigned URL, which only the S3 backend produces.
+                    # See the note there; the certificates path never reaches either side.
+                    #
+                    # `sorted`, not the dict view: Python 3's `keys()` is not JSON
+                    # serialisable, and the key has to be reproducible.
+                    key = make_hashkey(xqueue_header + json.dumps(sorted(request.FILES.keys())))
                     url = _upload_file_dict(urls, keys, queue_name, key)
                     keys = {"KEY_FOR_EXTERNAL_DICTS": key}
                     urls = {"URL_FOR_EXTERNAL_DICTS": url}

@@ -1,0 +1,9 @@
+# Test-only dependencies for Python 3.13.
+#
+# `mock` is gone: it was a backport of unittest.mock, standard since Python 3.3, and
+# every test that needs it imports unittest.mock directly.
+-r local.in
+
+pytest==8.4.2
+pytest-cov==6.2.1
+pytest-django==4.11.1

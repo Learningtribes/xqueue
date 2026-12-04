@@ -1,12 +1,13 @@
 import os
 
-from path import Path as path
+from pathlib import Path
 
 from xqueue.logsettings import get_logger_config
+from xqueue.storage_settings import with_storage_backend
 
-ROOT_PATH = path(__file__).dirname()
-REPO_PATH = ROOT_PATH.dirname()
-ENV_ROOT = REPO_PATH.dirname()
+ROOT_PATH = Path(__file__).resolve().parent
+REPO_PATH = ROOT_PATH.parent
+ENV_ROOT = REPO_PATH.parent
 CONFIG_PREFIX = ''
 
 # Django settings for xqueue project.
@@ -42,6 +43,13 @@ DATABASES = {
     }
 }
 
+# Existing tables use int AutoField primary keys. Django 3.2 introduced this setting and
+# defaults it to AutoField, but a project that never states it can silently acquire
+# BigAutoField through a copied settings file or a future default change - and that would
+# emit "Alter field id", which is ALTER TABLE ... MODIFY id bigint on 2.4M rows rather
+# than a metadata change. Stating it keeps the primary key types fixed.
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+
 # Bucket where files will be uploaded
 UPLOAD_BUCKET = "s3_bucket"
 UPLOAD_PATH_PREFIX = "xqueue"
@@ -73,7 +81,6 @@ USE_I18N = True
 
 # If you set this to False, Django will not format dates, numbers and
 # calendars according to the current locale.
-USE_L10N = True
 
 # If you set this to False, Django will not use timezone-aware datetimes.
 USE_TZ = True
@@ -87,10 +94,16 @@ MEDIA_ROOT = ''
 # Examples: "http://media.lawrence.com/media/", "http://example.com/media/"
 MEDIA_URL = ''
 
+# Django 5.2 reads STORAGES only; DEFAULT_FILE_STORAGE is inert there. Keep the
+# legacy name so production YAML / inventory can still set it, then project it
+# into STORAGES (production.py rebuilds after loading XQUEUE_CFG).
+DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
+STORAGES = with_storage_backend({}, 'default', DEFAULT_FILE_STORAGE)
+
 # Make this unique, and don't share it with anybody.
 SECRET_KEY = 'uofqkujp@z#_vtwct+v716z+^3hijelj1^fkydwo2^pbkxghfq'
 
-MIDDLEWARE_CLASSES = (
+MIDDLEWARE = (
     'django.middleware.common.CommonMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',

@@ -1,12 +1,10 @@
 """
 Tests of the retire_submissions management command.
 """
-from __future__ import absolute_import
 
-import mock
+from unittest import mock
 from django.core.management import call_command
 from django.test import TestCase
-
 
 class TestRetireFailedSubmissions(TestCase):
     """
