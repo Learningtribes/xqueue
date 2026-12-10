@@ -24,7 +24,11 @@ def compose_reply(success, content):
 def log_in(request):
     if request.method == 'POST':
         p = request.POST.copy()
-        if 'username' and 'password' in p:
+        # Both keys are required. Written as `'username' and 'password' in p` this used to
+        # evaluate to `'password' in p` - the first operand is a non-empty string, which is
+        # always truthy - so a POST carrying only a password fell into the branch below and
+        # raised KeyError on p['username'] instead of answering 'Insufficient login info'.
+        if 'username' in p and 'password' in p:
             user = authenticate(username=p['username'], password=p['password'])
             if user is not None:
                 login(request, user)

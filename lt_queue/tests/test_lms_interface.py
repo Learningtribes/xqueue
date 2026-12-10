@@ -67,6 +67,26 @@ class TestLMSInterface(TransactionTestCase):
         (error, _) = parse_xreply(response.content)
         self.assertEqual(error, False)
 
+    def test_log_in_rejects_a_partial_credential_pair(self):
+        '''
+        Either credential missing must answer 'Insufficient login info', not raise.
+
+        The guard used to read `if 'username' and 'password' in p`, which Python parses as
+        `if 'username' and ('password' in p)` - a non-empty string is always truthy - so a
+        POST carrying only a password entered the branch and raised KeyError on
+        p['username'], turning a client error into a 500.
+        '''
+        c = Client()
+        login_url = '/xqueue/login/'
+
+        for payload in ({'password': 'CambridgeMA'}, {'username': 'LMS'}):
+            with self.subTest(payload=sorted(payload)):
+                response = c.post(login_url, payload)
+                self.assertEqual(response.status_code, 200)
+                (error, msg) = parse_xreply(response.content)
+                self.assertEqual(error, True)
+                self.assertEqual(msg, 'Insufficient login info')
+
     def test_submit_get(self):
         '''
         submitting as a get should fail because we require POSTs
