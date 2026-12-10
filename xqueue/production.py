@@ -1,4 +1,5 @@
 import codecs
+import os
 from os import environ
 
 import yaml
@@ -6,8 +7,8 @@ import yaml
 # into your settings, but ImproperlyConfigured is an exception.
 from django.core.exceptions import ImproperlyConfigured
 
-from logsettings import get_logger_config
-from settings import *  # brings with_storage_backend from settings.py
+from xqueue.logsettings import get_logger_config
+from xqueue.settings import *  # noqa: F401,F403 - extends the base settings module
 
 
 def get_env_setting(setting):

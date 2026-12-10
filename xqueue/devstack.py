@@ -6,7 +6,7 @@ import yaml
 # into your settings, but ImproperlyConfigured is an exception.
 from django.core.exceptions import ImproperlyConfigured
 
-from settings import *
+from xqueue.settings import *  # noqa: F401,F403 - extends the base settings
 
 
 def get_env_setting(setting):
