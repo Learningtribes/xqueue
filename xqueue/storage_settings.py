@@ -6,9 +6,20 @@ Django 5.2 dropped ``DEFAULT_FILE_STORAGE``; ``StorageHandler`` reads only
 entry those values are ignored and uploads silently land on local disk.
 """
 
+FILESYSTEM_STORAGE = 'django.core.files.storage.FileSystemStorage'
+
 
 def storage_backend_path(path):
-    """Resolve inventory aliases and removed django-storages backends."""
+    """Resolve inventory aliases and removed django-storages backends.
+
+    The ``xqueue`` Ansible role defaults ``XQUEUE_DEFAULT_FILE_STORAGE`` to null and
+    renders it into ``DEFAULT_FILE_STORAGE``, so an unset value reaches this function
+    as ``None``. Returning it unchanged would write ``BACKEND: None`` into
+    ``STORAGES``, which crashes ``StorageHandler`` at first use, so fall back to the
+    filesystem backend the base settings module already uses.
+    """
+    if not path:
+        return FILESYSTEM_STORAGE
     return {
         'S3': 'storages.backends.s3.S3Storage',
         'S3Boto3Storage': 'storages.backends.s3.S3Storage',

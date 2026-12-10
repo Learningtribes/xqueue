@@ -30,6 +30,22 @@ class StorageSettingsTests(SimpleTestCase):
         path = 'django.core.files.storage.FileSystemStorage'
         self.assertEqual(storage_backend_path(path), path)
 
+    def test_unset_inventory_value_falls_back_to_filesystem_storage(self):
+        """The `xqueue` Ansible role renders an unset XQUEUE_DEFAULT_FILE_STORAGE as null."""
+        for unset in (None, ''):
+            with self.subTest(value=unset):
+                self.assertEqual(
+                    storage_backend_path(unset),
+                    'django.core.files.storage.FileSystemStorage',
+                )
+
+    def test_unset_inventory_value_never_writes_a_null_backend(self):
+        storages = with_storage_backend({}, 'default', None)
+        self.assertEqual(
+            storages['default']['BACKEND'],
+            'django.core.files.storage.FileSystemStorage',
+        )
+
     def test_with_storage_backend_replaces_alias_without_mutating(self):
         original = {'default': {'BACKEND': 'old.Backend'}}
         updated = with_storage_backend(original, 'default', 'S3')
