@@ -25,6 +25,7 @@ def get_env_setting(setting):
 DICT_UPDATE_KEYS = ()
 
 CONFIG_FILE = get_env_setting('XQUEUE_CFG')
+BUNDLED_SECRET_KEY = SECRET_KEY
 with codecs.open(CONFIG_FILE, encoding='utf-8') as f:
     config_from_yaml = yaml.safe_load(f)
 
@@ -37,6 +38,11 @@ with codecs.open(CONFIG_FILE, encoding='utf-8') as f:
             vars()[key].update(value)
 
     vars().update(config_from_yaml)
+
+# settings.py carries a development key, and this repository is public, so a deployment that
+# forgets to set its own would sign sessions and CSRF tokens with a key anyone can read.
+if not SECRET_KEY or SECRET_KEY == BUNDLED_SECRET_KEY:
+    raise ImproperlyConfigured("Set SECRET_KEY in the %s file; the bundled key is public" % CONFIG_FILE)
 
 LOGGING = get_logger_config(LOG_DIR,
                             logging_env=LOGGING_ENV,
