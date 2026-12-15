@@ -50,3 +50,6 @@ CONSUMER_DELAY = 1
 MATHWORKS_API_KEY = None
 
 USERS = {"test_user": "password"}
+
+# Not the historical settings.py default (removed as a public-repo hazard). Stable for tests only.
+SECRET_KEY = 'test-only-xqueue-secret-key-not-for-deployment'

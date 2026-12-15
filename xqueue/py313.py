@@ -43,6 +43,7 @@ DATABASES = {
 # sides read this same blob rather than each deriving its own.
 USERS = json_setting('USERS')
 XQUEUES = json_setting('XQUEUES')
+SECRET_KEY = required('XQUEUE_SECRET_KEY')
 
 LOG_DIR = os.environ.get('XQUEUE_LOG_DIR') or str(ENV_ROOT / 'log')
 os.makedirs(LOG_DIR, exist_ok=True)

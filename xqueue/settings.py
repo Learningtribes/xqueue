@@ -100,8 +100,9 @@ MEDIA_URL = ''
 DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
 STORAGES = with_storage_backend({}, 'default', DEFAULT_FILE_STORAGE)
 
-# Make this unique, and don't share it with anybody.
-SECRET_KEY = 'uofqkujp@z#_vtwct+v716z+^3hijelj1^fkydwo2^pbkxghfq'
+# Production supplies SECRET_KEY via xqueue.production / XQUEUE_CFG. Tests set it in
+# test_settings; the devstack sidecar exports XQUEUE_SECRET_KEY for xqueue.py313.
+SECRET_KEY = os.environ.get('XQUEUE_SECRET_KEY', '')
 
 MIDDLEWARE = (
     'django.middleware.common.CommonMiddleware',

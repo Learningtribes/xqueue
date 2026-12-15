@@ -14,8 +14,6 @@ from unittest import mock
 from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
-from xqueue import settings as base_settings
-
 PRODUCTION = 'xqueue.production'
 COMMON_YAML = """
 LOG_DIR: {log_dir}
@@ -59,9 +57,9 @@ class ProductionSecretKeyTests(SimpleTestCase):
         with self.assertRaises(ImproperlyConfigured):
             self._import_production()
 
-    def test_refuses_the_bundled_key_written_back_into_the_yaml(self):
+    def test_refuses_an_empty_string_in_the_yaml(self):
         with self.assertRaises(ImproperlyConfigured):
-            self._import_production('SECRET_KEY: "%s"\n' % base_settings.SECRET_KEY)
+            self._import_production('SECRET_KEY: ""\n')
 
     def test_refuses_an_empty_key(self):
         """The configuration role renders an unset XQUEUE_SECRET_KEY as null."""
