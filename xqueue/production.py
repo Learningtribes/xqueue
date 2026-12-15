@@ -10,6 +10,11 @@ from django.core.exceptions import ImproperlyConfigured
 from xqueue.logsettings import get_logger_config
 from xqueue.settings import *  # noqa: F401,F403 - extends the base settings module
 
+# Production keys come from XQUEUE_CFG, not from XQUEUE_SECRET_KEY already in the process
+# environment (devstack sidecar, test runners). settings.py reads that variable at import
+# time; without resetting here, a YAML that omits SECRET_KEY would inherit the ambient key.
+environ.pop('XQUEUE_SECRET_KEY', None)
+SECRET_KEY = ''
 
 def get_env_setting(setting):
     """ Get the environment setting or return exception """

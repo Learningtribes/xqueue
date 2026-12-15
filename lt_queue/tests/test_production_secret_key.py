@@ -53,9 +53,11 @@ class ProductionSecretKeyTests(SimpleTestCase):
         with mock.patch.dict(os.environ, {'XQUEUE_CFG': str(config)}):
             return importlib.import_module(PRODUCTION)
 
-    def test_refuses_the_bundled_key_when_the_yaml_sets_none(self):
-        with self.assertRaises(ImproperlyConfigured):
-            self._import_production()
+    def test_refuses_when_yaml_omits_secret_key(self):
+        """Ambient XQUEUE_SECRET_KEY must not satisfy production if YAML has no SECRET_KEY."""
+        with mock.patch.dict(os.environ, {'XQUEUE_SECRET_KEY': 'ambient-sidecar-key'}, clear=False):
+            with self.assertRaises(ImproperlyConfigured):
+                self._import_production()
 
     def test_refuses_an_empty_string_in_the_yaml(self):
         with self.assertRaises(ImproperlyConfigured):
